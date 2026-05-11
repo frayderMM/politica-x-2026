@@ -1,0 +1,67 @@
+# Configuracion de preprocesamiento
+project:
+  name: "analitica_politica_peru_2026"
+
+input:
+  raw_dir: "data/raw"
+  pattern: "*.jsonl"
+
+output:
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+
+# Reglas de limpieza
+cleaning:
+  remove_urls: true
+  remove_mentions: false       # las preservamos para el analisis de grafos
+  replace_mentions_token: "@USER"
+  remove_emails: true
+  remove_emojis: false
+  emoji_strategy: "demojize"   # demojize | remove | keep
+  keep_hashtags_text: true     # convertir #Peru2026 -> peru2026
+  lower: true
+  remove_accents: false        # se conservan para idioma espanol
+
+# Filtros
+filters:
+  language: "es"
+  language_min_prob: 0.6
+  min_tokens: 3
+  max_tokens: 280
+  remove_duplicates: true
+  duplicate_strategy: "hash_clean_text"
+
+# NLP
+nlp:
+  spacy_model: "es_core_news_md"
+  enable_lemmatization: true
+  enable_pos: true
+  remove_stopwords: true
+  custom_stopwords:
+    - "rt"
+    - "via"
+    - "jaja"
+    - "jajaja"
+    - "asi"
+
+# Salida
+output_format: "parquet"
+columns_keep:
+  - tweet_id
+  - user_id
+  - username
+  - created_at
+  - text_original
+  - text_clean
+  - tokens
+  - lemmas
+  - hashtags
+  - mentions
+  - urls
+  - lang
+  - lang_prob
+  - retweets
+  - likes
+  - replies
+  - candidate_target
+  - source

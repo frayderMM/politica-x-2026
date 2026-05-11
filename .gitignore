@@ -1,0 +1,37 @@
+# Entornos
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Datos crudos y modelos (pueden ser grandes)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+outputs/models/*
+!outputs/models/.gitkeep
+
+# Secretos
+.env
+*.env
+configs/secrets.yaml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+
+# twscrape
+accounts.db

@@ -1,0 +1,84 @@
+# Configuracion de recoleccion de tweets - Peru 2026
+# Edicion: Grupo 2, Analitica de la Web ESAN 2026-1
+
+project:
+  name: "analitica_politica_peru_2026"
+  description: "Postura politica e influencia digital - Segunda vuelta Peru 2026"
+  language: "es"
+
+# Ventana temporal de recoleccion (formato YYYY-MM-DD)
+time_window:
+  start_date: "2026-03-28"   # 2 semanas antes de primera vuelta (estimado)
+  end_date:   "2026-06-08"   # segunda vuelta (estimado)
+  granularity: "day"
+
+# Candidatos finalistas
+candidates:
+  - id: "keiko"
+    name: "Keiko Fujimori"
+    party: "Fuerza Popular"
+    handles:
+      - "KeikoFujimori"
+      - "FuerzaPopularPe"
+    aliases:
+      - "Keiko Fujimori"
+      - "Keiko"
+      - "Fujimori"
+  - id: "sanchez"
+    name: "Roberto Sanchez"
+    party: "Juntos por el Peru"
+    handles:
+      - "RobertoSanchezPe"
+      - "JuntosPorElPeru"
+    aliases:
+      - "Roberto Sanchez"
+      - "Roberto Sanchez Palomino"
+      - "Sanchez Palomino"
+
+# Hashtags a monitorear
+hashtags:
+  - "Peru2026"
+  - "EleccionesPeru2026"
+  - "SegundaVuelta2026"
+  - "SegundaVueltaPeru"
+  - "Keiko2026"
+  - "KeikoPresidenta"
+  - "SanchezPresidente"
+  - "RobertoSanchez2026"
+  - "DebatePresidencial2026"
+  - "JNEPeru"
+  - "ONPE"
+  - "VotaInformado"
+
+# Palabras clave generales
+keywords:
+  - "Keiko Fujimori"
+  - "Roberto Sanchez"
+  - "segunda vuelta Peru"
+  - "elecciones Peru 2026"
+  - "JNE"
+  - "ONPE"
+  - "debate presidencial"
+  - "Fuerza Popular"
+  - "Juntos por el Peru"
+
+# Filtros
+filters:
+  lang: "es"
+  min_likes: 0
+  min_retweets: 0
+  exclude_retweets: false
+  exclude_replies: false
+
+# Limites
+limits:
+  max_tweets_per_query: 5000
+  max_tweets_total: 50000
+  rate_limit_sleep_seconds: 2
+
+# Salida
+output:
+  raw_dir: "data/raw"
+  format: "jsonl"
+  db_path: "data/raw/tweets.sqlite"
+  rotate_by: "day"

@@ -1,0 +1,60 @@
+# ====== Recoleccion ======
+twscrape>=0.13.0
+requests>=2.31.0
+aiohttp>=3.9.0
+python-dotenv>=1.0.0
+
+# ====== Manejo de datos ======
+pandas>=2.1.0
+numpy>=1.26.0
+pyarrow>=15.0.0
+sqlalchemy>=2.0.0
+
+# ====== Procesamiento de lenguaje natural ======
+spacy>=3.7.0
+nltk>=3.8.1
+emoji>=2.10.0
+unidecode>=1.3.7
+fasttext-langdetect>=1.0.5
+regex>=2023.12.0
+
+# ====== Modelos NLP ======
+transformers>=4.38.0
+torch>=2.2.0
+pysentimiento>=0.7.3
+sentencepiece>=0.2.0
+accelerate>=0.27.0
+
+# ====== Modelado de topicos ======
+bertopic>=0.16.0
+gensim>=4.3.2
+umap-learn>=0.5.5
+hdbscan>=0.8.33
+scikit-learn>=1.4.0
+
+# ====== Grafos y redes ======
+networkx>=3.2.0
+python-igraph>=0.11.0
+python-louvain>=0.16
+
+# ====== Visualizacion ======
+matplotlib>=3.8.0
+seaborn>=0.13.0
+plotly>=5.19.0
+wordcloud>=1.9.3
+streamlit>=1.32.0
+
+# ====== Configuracion / utilidades ======
+pyyaml>=6.0.1
+loguru>=0.7.2
+tqdm>=4.66.0
+click>=8.1.7
+
+# ====== Notebooks ======
+jupyter>=1.0.0
+ipykernel>=6.29.0
+ipywidgets>=8.1.0
+
+# ====== Testing ======
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
