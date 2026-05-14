@@ -1,15 +1,17 @@
 # Configuracion de recoleccion de tweets - Peru 2026
-# Edicion: Grupo 2, Analitica de la Web ESAN 2026-1
+# Grupo 2, Analitica de la Web ESAN 2026-1
+# Motor: Playwright (navegador real con sesion logueada)
 
 project:
   name: "analitica_politica_peru_2026"
   description: "Postura politica e influencia digital - Segunda vuelta Peru 2026"
   language: "es"
 
-# Ventana temporal de recoleccion (formato YYYY-MM-DD)
+# Ventana temporal (formato YYYY-MM-DD)
+# Ajustar segun cronograma JNE/ONPE
 time_window:
-  start_date: "2026-03-28"   # 2 semanas antes de primera vuelta (estimado)
-  end_date:   "2026-06-08"   # segunda vuelta (estimado)
+  start_date: "2026-04-01"   # 2 semanas antes de 1ra vuelta
+  end_date:   "2026-06-08"   # 2da vuelta
   granularity: "day"
 
 # Candidatos finalistas
@@ -32,23 +34,19 @@ candidates:
       - "JuntosPorElPeru"
     aliases:
       - "Roberto Sanchez"
-      - "Roberto Sanchez Palomino"
       - "Sanchez Palomino"
 
-# Hashtags a monitorear
+# Hashtags a monitorear (sin el # delante)
 hashtags:
   - "Peru2026"
   - "EleccionesPeru2026"
   - "SegundaVuelta2026"
-  - "SegundaVueltaPeru"
   - "Keiko2026"
   - "KeikoPresidenta"
   - "SanchezPresidente"
-  - "RobertoSanchez2026"
   - "DebatePresidencial2026"
   - "JNEPeru"
   - "ONPE"
-  - "VotaInformado"
 
 # Palabras clave generales
 keywords:
@@ -56,29 +54,26 @@ keywords:
   - "Roberto Sanchez"
   - "segunda vuelta Peru"
   - "elecciones Peru 2026"
-  - "JNE"
-  - "ONPE"
   - "debate presidencial"
   - "Fuerza Popular"
   - "Juntos por el Peru"
 
-# Filtros
+# Filtros aplicados al armar la query (operadores de X)
 filters:
   lang: "es"
-  min_likes: 0
-  min_retweets: 0
-  exclude_retweets: false
-  exclude_replies: false
 
-# Limites
+# Limites del recolector
 limits:
-  max_tweets_per_query: 5000
-  max_tweets_total: 50000
-  rate_limit_sleep_seconds: 2
+  max_tweets_per_query: 200       # tope por busqueda (X muestra ~100-300 en feed live)
+  max_tweets_total: 5000          # tope global de la corrida
+  scroll_pause_seconds: 1.5       # pausa entre scrolls (no bajar de 1.0)
+  between_queries_seconds: 4      # pausa entre busquedas distintas
+
+# Navegador
+browser:
+  headless: false                 # true = navegador invisible (mas rapido pero arriesgado)
 
 # Salida
 output:
   raw_dir: "data/raw"
   format: "jsonl"
-  db_path: "data/raw/tweets.sqlite"
-  rotate_by: "day"

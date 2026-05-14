@@ -5,19 +5,23 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Datos crudos y modelos (pueden ser grandes)
+# Contexto del proyecto
+CONTEXTO TRABAJO/
+
+# Datos crudos y procesados (pueden ser grandes y contener data sensible)
 data/raw/*
 data/interim/*
 data/processed/*
+data/auth/*
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
-outputs/models/*
-!outputs/models/.gitkeep
+!data/auth/.gitkeep
 
 # Secretos
 .env
 *.env
+!.env.example
 configs/secrets.yaml
 
 # IDE
@@ -25,6 +29,7 @@ configs/secrets.yaml
 .idea/
 *.swp
 .DS_Store
+.claude/
 
 # Notebooks
 .ipynb_checkpoints/
@@ -33,5 +38,9 @@ configs/secrets.yaml
 *.log
 logs/
 
-# twscrape
-accounts.db
+# Playwright traces y screenshots
+playwright-report/
+test-results/
+trace.zip
+*.png
+*.webm

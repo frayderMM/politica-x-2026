@@ -1,75 +1,120 @@
-"""Tokenizacion y lematizacion con spaCy para espanol."""
+"""Tokenizacion simple alineada con lo trabajado en clase.
+
+Por defecto:
+  - split() para partir en palabras
+  - lower() para normalizar
+  - eliminacion de stopwords en espanol (lista basica embebida)
+  - eliminacion de tokens muy cortos
+
+Esto es exactamente lo que se hace en los notebooks del curso.
+Si quieres lematizar de verdad, instala spaCy y pasa
+use_spacy=True (es opcional).
+"""
 from __future__ import annotations
-from typing import List, Optional, Tuple
-
-try:
-    import spacy
-    _SPACY_AVAILABLE = True
-except ImportError:
-    _SPACY_AVAILABLE = False
+from typing import List, Tuple
 
 
-_NLP_CACHE = {}
-
-DEFAULT_STOPWORDS_EXTRA = {
-    "rt", "via", "jaja", "jajaja", "jajajaja", "asi", "tan", "ahi",
-    "pe", "ud", "uds", "etc",
+# Stopwords en espanol (lista corta, ampliable). Sacada de los
+# notebooks del curso y de las stopwords de NLTK/spacy.
+STOPWORDS_ES = {
+    "a", "al", "algo", "algunas", "algunos", "ante", "antes", "ayer", "aun", "aunque",
+    "bien", "cada", "como", "con", "contra", "cual", "cuando", "de", "del",
+    "desde", "donde", "dos", "el", "ella", "ellas", "ellos", "en", "entre", "era",
+    "eran", "eras", "eres", "es", "esa", "esas", "ese", "eso", "esos", "esta",
+    "estaba", "estamos", "estan", "estar", "estas", "este", "esto", "estos",
+    "estoy", "fue", "fueron", "ha", "hacer", "hace", "hacia", "han", "hasta",
+    "hay", "la", "las", "le", "les", "lo", "los", "luego", "mas", "me", "mi",
+    "mis", "mucho", "muy", "nada", "ni", "no", "nos", "nosotros", "nuestra",
+    "nuestro", "o", "os", "otra", "otras", "otro", "otros", "para", "pero",
+    "poco", "por", "porque", "pues", "que", "quien", "quienes", "se", "sea",
+    "ser", "si", "sido", "siempre", "siendo", "sin", "sobre", "solo", "son",
+    "soy", "su", "sus", "tan", "te", "ti", "tiene", "tienen", "todo", "todos",
+    "tu", "tus", "u", "un", "una", "uno", "unos", "uso", "va", "vamos", "van",
+    "vez", "y", "ya", "yo",
+    # ruido tipico de tweets
+    "rt", "via", "jaja", "jajaja", "jajajaja", "jeje", "jejeje", "pe",
 }
 
 
-def _load_nlp(model: str = "es_core_news_md"):
-    if not _SPACY_AVAILABLE:
-        raise ImportError("spaCy no esta instalado. Ejecute: pip install spacy")
-    if model not in _NLP_CACHE:
-        try:
-            nlp = spacy.load(model, disable=["parser", "ner"])
-        except OSError:
-            nlp = spacy.load("es_core_news_sm", disable=["parser", "ner"])
-        for sw in DEFAULT_STOPWORDS_EXTRA:
-            nlp.Defaults.stop_words.add(sw)
-            if sw in nlp.vocab:
-                nlp.vocab[sw].is_stop = True
-        _NLP_CACHE[model] = nlp
-    return _NLP_CACHE[model]
-
-
-def tokenize(
+def simple_tokenize(
     text: str,
     *,
-    model: str = "es_core_news_md",
-    lemmatize: bool = True,
     remove_stopwords: bool = True,
-    keep_pos: Optional[List[str]] = None,
     min_len: int = 2,
-) -> Tuple[List[str], List[str]]:
-    """Tokeniza y opcionalmente lematiza.
+    extra_stopwords: set = None,
+) -> List[str]:
+    """Tokenizador del curso: split + lower + stopwords + min_len.
 
-    Retorna (tokens, lemmas). Si spaCy no esta disponible, retorna fallback
-    basado en split() sin lematizacion.
+    Devuelve la lista de tokens. Si remove_stopwords=False, se queda
+    con todos los tokens (util para conteos brutos).
     """
     if not text:
-        return ([], [])
-    if not _SPACY_AVAILABLE:
-        toks = [t for t in text.lower().split() if len(t) >= min_len]
-        return (toks, toks)
-    nlp = _load_nlp(model)
-    doc = nlp(text)
-    tokens: List[str] = []
-    lemmas: List[str] = []
-    for tok in doc:
+        return []
+    stops = STOPWORDS_ES.copy()
+    if extra_stopwords:
+        stops.update(s.lower() for s in extra_stopwords)
+    tokens = []
+    for w in text.lower().split():
+        if len(w) < min_len:
+            continue
+        if remove_stopwords and w in stops:
+            continue
+        tokens.append(w)
+    return tokens
+
+
+def unique_tokens_preserving_order(tokens: List[str]) -> List[str]:
+    """Trucho del curso: dict.fromkeys conserva el orden y deduplica."""
+    return list(dict.fromkeys(tokens))
+
+
+# ---------- Modo extendido: spaCy (opcional) ----------
+def spacy_tokenize(
+    text: str,
+    *,
+    model: str = "es_core_news_sm",
+    lemmatize: bool = True,
+    remove_stopwords: bool = True,
+    min_len: int = 2,
+) -> Tuple[List[str], List[str]]:
+    """Tokeniza con spaCy y devuelve (tokens, lemas).
+
+    Requiere instalar spacy + el modelo:
+        pip install spacy
+        python -m spacy download es_core_news_sm
+    """
+    try:
+        import spacy
+    except ImportError as e:
+        raise ImportError(
+            "spaCy no esta instalado. Instala con: pip install spacy && "
+            "python -m spacy download es_core_news_sm"
+        ) from e
+
+    if not hasattr(spacy_tokenize, "_cache"):
+        spacy_tokenize._cache = {}
+    if model not in spacy_tokenize._cache:
+        spacy_tokenize._cache[model] = spacy.load(model, disable=["parser", "ner"])
+    nlp = spacy_tokenize._cache[model]
+
+    tokens, lemmas = [], []
+    for tok in nlp(text):
         if tok.is_space or tok.is_punct:
             continue
         if remove_stopwords and tok.is_stop:
             continue
-        if keep_pos and tok.pos_ not in keep_pos:
-            continue
         t = tok.text.lower().strip()
-        lm = tok.lemma_.lower().strip()
-        if len(lm) < min_len and len(t) < min_len:
+        l = tok.lemma_.lower().strip()
+        if len(l) < min_len and len(t) < min_len:
             continue
         tokens.append(t)
-        lemmas.append(lm if lemmatize else t)
-    return (tokens, lemmas)
+        lemmas.append(l if lemmatize else t)
+    return tokens, lemmas
 
 
-__all__ = ["tokenize"]
+__all__ = [
+    "STOPWORDS_ES",
+    "simple_tokenize",
+    "unique_tokens_preserving_order",
+    "spacy_tokenize",
+]
